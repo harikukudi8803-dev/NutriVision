@@ -15,3 +15,4 @@ scikit-learn
 datasets
 google-genai
 gunicorn
+psycopg2-binary

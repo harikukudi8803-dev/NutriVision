@@ -1,0 +1,27 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+instance/
+uploads/*
+!uploads/.gitkeep
+
+# Ignore large training datasets (~12 GB), but KEEP runtime nutrition JSON for deployment
+datasets/*
+!datasets/nutrition/
+!datasets/nutrition/indian_food_nutrition.json
+
+# Ignore unused model weights, but KEEP active deployment weights (~28 MB total)
+*.pt
+*.pth
+!model_assets/best.pt
+!model_assets/nutrivision_yolov8n_best.pt
+!model_assets/nutrivision_efficientnet_b0.pth
+
+*.zip
+runs/
+test_outputs/
+archive_training/
+.ipynb_checkpoints/
+.DS_Store

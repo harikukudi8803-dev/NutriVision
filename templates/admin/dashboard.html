@@ -1,0 +1,157 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Overview | NutriVision{% endblock %}
+
+{% block admin_content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-6">
+        <div class="kpi-card p-3 h-100">
+            <div class="small text-secondary">Users</div>
+            <div class="fs-3 fw-bold">{{ total_users }}</div>
+            <div class="small text-secondary">{{ active_users }} active</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="kpi-card p-3 h-100">
+            <div class="small text-secondary">Total Analyses</div>
+            <div class="fs-3 fw-bold text-success">{{ total_analyses }}</div>
+            <div class="small text-secondary">{{ total_items }} items logged</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="kpi-card p-3 h-100">
+            <div class="small text-secondary">Two-Stage Runs</div>
+            <div class="fs-3 fw-bold text-primary">{{ two_stage_count }}</div>
+            <div class="small text-secondary">{{ fallback_count }} fallback</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="kpi-card p-3 h-100">
+            <div class="small text-secondary">Avg. Calories</div>
+            <div class="fs-3 fw-bold">{{ avg_calories | round(0) | int }}</div>
+            <div class="small text-secondary">kcal / meal</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="kpi-card p-3 h-100">
+            <div class="small text-secondary">Avg. Confidence</div>
+            <div class="fs-3 fw-bold text-success">{{ avg_confidence }}%</div>
+            <div class="small text-secondary">classifier top-1</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="kpi-card p-3 h-100">
+            <div class="small text-secondary">Nutrition DB</div>
+            <div class="fs-3 fw-bold">{{ total_nutrition }}</div>
+            <div class="small text-secondary">food profiles</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Analyses Per Day (Last 14 Days)</h2>
+            <div style="height: 250px;">
+                <canvas id="adminTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Top Recognized Dishes</h2>
+            <div style="height: 250px;">
+                <canvas id="adminTopFoodsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3">Model Registry &amp; Verified Benchmarks</h2>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Model</th>
+                    <th>Checkpoint File</th>
+                    <th>Status</th>
+                    <th>Classes</th>
+                    <th>Evaluation Metrics</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in model_registry %}
+                <tr>
+                    <td class="fw-semibold">{{ m.name }}</td>
+                    <td><code>{{ m.file }}</code></td>
+                    <td>
+                        {% if m.status == 'Active' %}
+                            <span class="badge bg-success-subtle text-success">{{ m.status }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">{{ m.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">{{ m.classes }}</td>
+                    <td class="small text-secondary">{{ m.metrics }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Platform Analyses</h2>
+        <a href="{{ url_for('admin_analyses') }}" class="btn btn-outline-success btn-sm rounded-pill">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Meal</th>
+                    <th>Mode</th>
+                    <th>Calories</th>
+                    <th>Date</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in recent_analyses %}
+                <tr>
+                    <td>{{ a.id }}</td>
+                    <td>{{ a.user.username if a.user else 'Guest' }}</td>
+                    <td class="fw-semibold">{{ a.predicted_food or 'Unknown' }}</td>
+                    <td>
+                        {% if a.detection_mode == 'two_stage' %}
+                            <span class="badge bg-success-subtle text-success">Two-Stage</span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Fallback</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ (a.calories_kcal or 0) | round(0) | int }} kcal</td>
+                    <td class="small text-secondary">{{ a.created_at.strftime('%Y-%m-%d %H:%M') if a.created_at else '' }}</td>
+                    <td class="text-end">
+                        {% if a.items %}
+                        <a href="{{ url_for('view_meal', meal_id=a.id) }}" class="btn btn-outline-success btn-sm rounded-pill">Inspect</a>
+                        {% else %}
+                        <span class="small text-secondary">Legacy</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-secondary py-3">No analyses yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+    window.NUTRIVISION_ADMIN_CHARTS = {{ admin_chart_data | tojson }};
+</script>
+{% endblock %}

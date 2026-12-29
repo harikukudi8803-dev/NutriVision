@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}AI Nutrition Assistant | NutriVision{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <!-- Hero Header -->
+    <section class="mb-4">
+        <div class="card border-0 rounded-4 overflow-hidden shadow-sm"
+             style="background:linear-gradient(120deg,#103c2b,#176b48,#239766);">
+
+            <div class="p-4 p-md-5 text-white position-relative">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+
+                        <span class="badge rounded-pill px-3 py-2 mb-3"
+                              style="background:rgba(255,255,255,.15);color:white;">
+                            <i class="bi bi-stars me-1"></i>
+                            YOUR PERSONAL NUTRITION COMPANION
+                        </span>
+
+                        <h1 class="display-6 fw-bold mb-2">
+                            Meet Your AI<br class="d-md-none"> Nutrition Assistant
+                        </h1>
+
+                        <p class="mb-3 opacity-75" style="max-width:580px;">
+                            Get intelligent food suggestions, understand your nutrition,
+                            and make healthier everyday decisions with AI-powered guidance.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="badge rounded-pill bg-white text-success px-3 py-2">
+                                <i class="bi bi-google me-1"></i> Powered by Gemini
+                            </span>
+
+                            {% if ai_configured %}
+                            <span class="badge rounded-pill bg-success-subtle text-white border border-light border-opacity-25 px-3 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i> API Connected
+                            </span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-warning text-dark px-3 py-2">
+                                <i class="bi bi-exclamation-circle me-1"></i> API Setup Required
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+                        <div class="position-relative d-flex align-items-center justify-content-center"
+                             style="width:190px;height:190px;">
+
+                            <div class="position-absolute rounded-circle"
+                                 style="width:180px;height:180px;background:rgba(255,255,255,.09);"></div>
+
+                            <div class="position-absolute rounded-circle"
+                                 style="width:140px;height:140px;background:rgba(255,255,255,.12);"></div>
+
+                            <div class="position-relative rounded-circle d-flex align-items-center justify-content-center shadow-lg"
+                                 style="width:105px;height:105px;background:linear-gradient(145deg,#ffffff,#d9f9e6);color:#176b48;">
+                                <i class="bi bi-robot" style="font-size:3.5rem;"></i>
+                            </div>
+
+                            <span class="position-absolute top-0 end-0 rounded-circle bg-warning"
+                                  style="width:18px;height:18px;"></span>
+
+                            <span class="position-absolute bottom-0 start-0 rounded-circle bg-white"
+                                  style="width:13px;height:13px;"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    {% if not ai_configured %}
+    <div class="alert alert-warning border-0 rounded-4 shadow-sm mb-4">
+        <div class="d-flex gap-3 align-items-start">
+            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+
+            <div>
+                <strong>Gemini API setup required</strong>
+
+                <p class="small mb-2 mt-1">
+                    Add your Google AI Studio API key to the project's
+                    <code>.env</code> file:
+                </p>
+
+                <code>GEMINI_API_KEY=your-google-ai-studio-key</code>
+
+                <p class="small mb-0 mt-2">
+                    Refer to <code>.env.example</code>, then restart
+                    <code>python app.py</code> to enable live AI responses.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+    <div class="row g-4">
+
+        <!-- Chat Interface -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden h-100">
+
+                <!-- Chat Header -->
+                <div class="p-3 p-md-4 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-success-subtle text-success"
+                                 style="width:48px;height:48px;">
+                                <i class="bi bi-robot fs-3"></i>
+                            </div>
+
+                            <div>
+                                <h5 class="fw-bold mb-0">NutriVision AI</h5>
+                                <small class="text-secondary">
+                                    <i class="bi bi-stars text-success me-1"></i>
+                                    Nutrition &amp; Meal Guidance
+                                </small>
+                            </div>
+                        </div>
+
+                        {% if ai_configured %}
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                            <i class="bi bi-circle-fill me-1" style="font-size:7px;"></i>
+                            Connected
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
+                            Setup needed
+                        </span>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+
+                <!-- Suggested Questions -->
+                <div class="p-3 p-md-4 border-bottom bg-light">
+
+                    <div class="small fw-semibold text-secondary mb-2">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+                        TRY ASKING
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="button"
+                                class="btn btn-outline-success btn-sm rounded-pill ai-prompt-chip"
+                                data-prompt="Suggest a balanced high-protein Indian lunch under 600 kcal.">
+                            <i class="bi bi-egg-fried me-1"></i>
+                            High-protein lunch
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-success btn-sm rounded-pill ai-prompt-chip"
+                                data-prompt="How can I reduce calories in a typical restaurant paneer or biryani meal?">
+                            <i class="bi bi-arrow-down-circle me-1"></i>
+                            Healthier food swaps
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-success btn-sm rounded-pill ai-prompt-chip"
+                                data-prompt="Based on my intake today, what should I eat for dinner?">
+                            <i class="bi bi-moon-stars me-1"></i>
+                            Dinner suggestions
+                        </button>
+
+                    </div>
+                </div>
+
+
+                <!-- Chat Messages -->
+                <div class="p-3 p-md-4">
+
+                    <div id="ai-chat-log"
+                         class="rounded-4 p-3 p-md-4 bg-light border"
+                         style="min-height:350px;max-height:520px;overflow-y:auto;">
+
+                        <div id="ai-empty-state"
+                             class="text-center py-5">
+
+                            <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-3"
+                                 style="width:80px;height:80px;">
+                                <i class="bi bi-chat-heart fs-1"></i>
+                            </div>
+
+                            <h5 class="fw-bold">Hello! How can I help you?</h5>
+
+                            <p class="small text-secondary mx-auto mb-0"
+                               style="max-width:350px;">
+                                Ask me about Indian food, calories, protein,
+                                meal planning, or healthier alternatives.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Message Input -->
+                    <form id="ai-assistant-form" class="mt-3">
+
+                        <label for="ai-question-input"
+                               class="form-label small fw-semibold text-secondary">
+                            YOUR QUESTION
+                        </label>
+
+                        <div class="d-flex gap-2 align-items-center">
+
+                            <div class="flex-grow-1 position-relative">
+                                <i class="bi bi-chat-dots position-absolute top-50 translate-middle-y text-secondary"
+                                   style="left:16px;"></i>
+
+                                <input
+                                    type="text"
+                                    id="ai-question-input"
+                                    class="form-control rounded-pill ps-5 pe-3 py-3"
+                                    placeholder="Ask about calories, protein, meals..."
+                                    maxlength="1000"
+                                    autocomplete="off"
+                                    required>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-success rounded-pill px-4 py-3"
+                                    id="ai-send-btn">
+
+                                <span class="spinner-border spinner-border-sm me-1 d-none"
+                                      id="ai-spinner"></span>
+
+                                <i class="bi bi-send-fill me-1"></i>
+                                <span>Ask AI</span>
+
+                            </button>
+
+                        </div>
+
+                        <div class="small text-secondary mt-2">
+                            <i class="bi bi-shield-check text-success me-1"></i>
+                            Your nutrition questions deserve thoughtful answers.
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- Chat Footer -->
+                <div class="border-top px-3 px-md-4 py-3 bg-light">
+                    <div class="d-flex align-items-center justify-content-center gap-2 text-secondary small">
+                        <i class="bi bi-info-circle"></i>
+                        AI responses are general nutrition guidance, not medical advice.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Right Information Panel -->
+        <div class="col-lg-4">
+
+            <!-- Personalized Context -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="rounded-3 bg-success-subtle text-success p-2">
+                        <i class="bi bi-person-check fs-5"></i>
+                    </div>
+
+                    <h5 class="fw-bold mb-0">Your Nutrition Context</h5>
+                </div>
+
+                {% if current_user %}
+
+                <p class="small text-secondary mb-3">
+                    Your personal preferences are included when NutriVision
+                    prepares nutrition guidance.
+                </p>
+
+                <div class="rounded-3 bg-light p-3 mb-2">
+                    <div class="small text-secondary">Diet Preference</div>
+                    <div class="fw-semibold text-capitalize mt-1">
+                        <i class="bi bi-egg-fried text-success me-2"></i>
+                        {{ current_user.diet_preference }}
+                    </div>
+                </div>
+
+                <div class="rounded-3 bg-light p-3">
+                    <div class="small text-secondary">Daily Calorie Goal</div>
+                    <div class="fw-semibold mt-1">
+                        <i class="bi bi-fire text-success me-2"></i>
+                        {{ current_user.daily_calorie_goal }} kcal
+                    </div>
+                </div>
+
+                {% else %}
+
+                <p class="small text-secondary">
+                    You're currently using guest mode. Create an account
+                    to save your preferences and personalize your nutrition experience.
+                </p>
+
+                <a href="{{ url_for('register') }}"
+                   class="btn btn-outline-success rounded-pill w-100">
+                    <i class="bi bi-person-plus me-1"></i>
+                    Create Account
+                </a>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- What AI Can Help With -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-stars text-success me-2"></i>
+                    What I Can Help With
+                </h5>
+
+                <div class="d-flex gap-3 mb-3">
+                    <div class="rounded-3 bg-success-subtle text-success p-2"
+                         style="height:42px;">
+                        <i class="bi bi-egg-fried fs-5"></i>
+                    </div>
+
+                    <div>
+                        <div class="fw-semibold small">Meal Suggestions</div>
+                        <div class="text-secondary small">
+                            Discover balanced Indian meal ideas.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mb-3">
+                    <div class="rounded-3 bg-primary-subtle text-primary p-2"
+                         style="height:42px;">
+                        <i class="bi bi-activity fs-5"></i>
+                    </div>
+
+                    <div>
+                        <div class="fw-semibold small">Nutrition Insights</div>
+                        <div class="text-secondary small">
+                            Understand calories and macronutrients.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mb-3">
+                    <div class="rounded-3 bg-warning-subtle text-warning p-2"
+                         style="height:42px;">
+                        <i class="bi bi-arrow-left-right fs-5"></i>
+                    </div>
+
+                    <div>
+                        <div class="fw-semibold small">Healthy Alternatives</div>
+                        <div class="text-secondary small">
+                            Find practical food substitutions.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <div class="rounded-3 bg-info-subtle text-info p-2"
+                         style="height:42px;">
+                        <i class="bi bi-calendar2-check fs-5"></i>
+                    </div>
+
+                    <div>
+                        <div class="fw-semibold small">Meal Planning</div>
+                        <div class="text-secondary small">
+                            Explore ideas for your daily meals.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Disclaimer -->
+            <div class="card border-0 rounded-4 p-3"
+                 style="background:#edf8f0;">
+
+                <div class="d-flex gap-2">
+                    <i class="bi bi-heart-pulse-fill text-success fs-5"></i>
+
+                    <div>
+                        <div class="fw-bold small text-success mb-1">
+                            A healthy reminder
+                        </div>
+
+                        <p class="small text-secondary mb-0">
+                            AI-generated nutrition information is an estimate.
+                            For medical conditions or personalized clinical
+                            nutrition advice, consult a qualified healthcare professional.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

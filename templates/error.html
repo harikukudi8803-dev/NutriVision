@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ code }} | NutriVision{% endblock %}
+
+{% block content %}
+<section class="error-page py-5">
+    <div class="container">
+        <div class="error-card mx-auto text-center">
+
+            <div class="error-visual mb-4">
+                <div class="error-glow"></div>
+                <div class="error-orbit error-orbit-one"></div>
+                <div class="error-orbit error-orbit-two"></div>
+
+                <div class="error-food-icon" aria-hidden="true">
+                    🍽️
+                </div>
+
+                <span class="error-floating-icon error-icon-one">🥑</span>
+                <span class="error-floating-icon error-icon-two">🍓</span>
+                <span class="error-floating-icon error-icon-three">🥦</span>
+            </div>
+
+            <div class="error-label">
+                NUTRIVISION SYSTEM MESSAGE
+            </div>
+
+            <h1 class="error-code">{{ code }}</h1>
+
+            <h2 class="error-heading">
+                Oops! Something went wrong.
+            </h2>
+
+            <p class="error-message">
+                {{ message }}
+            </p>
+
+            <div class="error-divider"></div>
+
+            <p class="error-helper">
+                Don't worry. Your nutrition journey is still on track.
+                Let's get you back to your dashboard.
+            </p>
+
+            <a href="{{ url_for('home') }}" class="btn error-home-btn">
+                <i class="bi bi-house-door-fill me-2"></i>
+                Back to Home
+                <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+
+            <div class="error-footer mt-4">
+                <span class="error-status-dot"></span>
+                NutriVision · AI-powered nutrition insights
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,735 @@
+{% extends "base.html" %}
+{% block title %}Settings &amp; Preferences | NutriVision{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <!-- Page Header -->
+    <section class="mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 mb-2">
+                    <i class="bi bi-gear-wide-connected me-1"></i> PERSONALIZATION
+                </span>
+                <h1 class="fw-bold mb-1">Settings & Preferences</h1>
+                <p class="text-secondary mb-0">
+                    Customize your nutrition goals, dietary preferences, account and privacy.
+                </p>
+            </div>
+
+            <a href="{{ url_for('history') }}"
+               class="btn btn-outline-success rounded-pill px-4">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </section>
+
+
+    <!-- Settings Navigation -->
+    <div class="card border-0 shadow-sm rounded-4 p-2 mb-4">
+        <div class="d-flex flex-wrap gap-2">
+
+            <button type="button"
+                    class="btn btn-success rounded-pill px-4"
+                    data-tab="pref">
+                <i class="bi bi-sliders me-2"></i>
+                Nutrition Preferences
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-success rounded-pill px-4"
+                    data-tab="acct">
+                <i class="bi bi-person-gear me-2"></i>
+                Account & Privacy
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         PREFERENCES TAB
+    =========================================== -->
+
+    <div class="row g-4" data-pane="pref">
+
+        <div class="col-lg-8">
+
+            <!-- Body Profile and Calorie Targets -->
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-3 bg-success-subtle text-success p-3">
+                        <i class="bi bi-calculator fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-1">Calorie & Macro Targets</h4>
+                        <p class="small text-secondary mb-0">
+                            Set your daily nutrition targets using your body profile.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert alert-success border-0 rounded-3 small">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    Enter your body measurements to calculate an estimated daily
+                    calorie target using the Mifflin–St Jeor equation.
+                </div>
+
+
+                <form action="{{ url_for('settings') }}" method="POST" id="preferences-form">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="save_preferences">
+
+
+                    <!-- Body Profile -->
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-person-badge text-success me-2"></i>
+                        Body Profile
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold">Age</label>
+                            <input type="number"
+                                   name="age"
+                                   id="bmr-age"
+                                   min="12"
+                                   max="100"
+                                   value="{{ current_user.age or '' }}"
+                                   class="form-control rounded-3"
+                                   placeholder="22">
+                        </div>
+
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold">Gender</label>
+                            <select name="gender"
+                                    id="bmr-gender"
+                                    class="form-select rounded-3">
+                                <option value="">Select</option>
+                                <option value="male" {% if current_user.gender == 'male' %}selected{% endif %}>Male</option>
+                                <option value="female" {% if current_user.gender == 'female' %}selected{% endif %}>Female</option>
+                                <option value="other" {% if current_user.gender == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold">Height (cm)</label>
+                            <input type="number"
+                                   step="0.5"
+                                   name="height_cm"
+                                   id="bmr-height"
+                                   min="100"
+                                   max="240"
+                                   value="{{ current_user.height_cm or '' }}"
+                                   class="form-control rounded-3"
+                                   placeholder="172">
+                        </div>
+
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold">Weight (kg)</label>
+                            <input type="number"
+                                   step="0.5"
+                                   name="weight_kg"
+                                   id="bmr-weight"
+                                   min="30"
+                                   max="250"
+                                   value="{{ current_user.weight_kg or '' }}"
+                                   class="form-control rounded-3"
+                                   placeholder="68">
+                        </div>
+
+                    </div>
+
+
+                    <!-- Activity and Goal -->
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-activity text-success me-2"></i>
+                        Activity & Fitness Goal
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Activity Level</label>
+
+                            <select name="activity_level"
+                                    id="bmr-activity"
+                                    class="form-select rounded-3">
+
+                                <option value="sedentary" {% if current_user.activity_level == 'sedentary' %}selected{% endif %}>Sedentary</option>
+                                <option value="light" {% if current_user.activity_level == 'light' %}selected{% endif %}>Light (1–3 days/week)</option>
+                                <option value="moderate" {% if current_user.activity_level == 'moderate' %}selected{% endif %}>Moderate (3–5 days/week)</option>
+                                <option value="active" {% if current_user.activity_level == 'active' %}selected{% endif %}>Active (6–7 days/week)</option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Fitness Goal</label>
+
+                            <select name="fitness_goal"
+                                    id="bmr-goal"
+                                    class="form-select rounded-3">
+
+                                <option value="lose" {% if current_user.fitness_goal == 'lose' %}selected{% endif %}>Lose Weight (-400 kcal)</option>
+                                <option value="maintain" {% if current_user.fitness_goal == 'maintain' %}selected{% endif %}>Maintain Weight</option>
+                                <option value="gain" {% if current_user.fitness_goal == 'gain' %}selected{% endif %}>Muscle Gain (+300 kcal)</option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="button"
+                                    class="btn btn-outline-success rounded-pill px-4"
+                                    id="calc-tdee-btn">
+                                <i class="bi bi-lightning-charge-fill me-2"></i>
+                                Calculate My Targets
+                            </button>
+
+                            <div class="small text-success mt-2" id="tdee-calc-note"></div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- Daily Targets -->
+                    <h6 class="fw-bold mb-1">
+                        <i class="bi bi-bullseye text-success me-2"></i>
+                        Daily Nutrition Goals
+                    </h6>
+
+                    <p class="small text-secondary mb-3">
+                        You can also customize these values manually.
+                    </p>
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">
+                                Daily Calories (kcal)
+                            </label>
+
+                            <div class="input-group">
+                                <input type="number"
+                                       name="daily_calorie_goal"
+                                       id="target-calories"
+                                       min="1000"
+                                       max="6000"
+                                       step="10"
+                                       value="{{ current_user.daily_calorie_goal }}"
+                                       class="form-control"
+                                       required>
+                                <span class="input-group-text">kcal</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Macro Preset</label>
+
+                            <select name="macro_preset"
+                                    id="macro-preset"
+                                    class="form-select">
+
+                                <option value="balanced" {% if current_user.macro_preset == 'balanced' %}selected{% endif %}>Balanced (25P / 50C / 25F)</option>
+                                <option value="high_protein" {% if current_user.macro_preset == 'high_protein' %}selected{% endif %}>High Protein (35P / 40C / 25F)</option>
+                                <option value="low_carb" {% if current_user.macro_preset == 'low_carb' %}selected{% endif %}>Low Carb (30P / 25C / 45F)</option>
+                                <option value="custom" {% if current_user.macro_preset == 'custom' %}selected{% endif %}>Custom</option>
+
+                            </select>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-4">
+                            <div class="rounded-3 bg-primary-subtle bg-opacity-50 p-3">
+                                <label class="form-label small fw-bold text-primary">Protein (g)</label>
+                                <input type="number"
+                                       name="protein_goal_g"
+                                       id="target-protein"
+                                       min="20"
+                                       max="400"
+                                       value="{{ current_user.protein_goal_g }}"
+                                       class="form-control border-0 bg-white">
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rounded-3 bg-warning-subtle bg-opacity-50 p-3">
+                                <label class="form-label small fw-bold text-warning-emphasis">Carbs (g)</label>
+                                <input type="number"
+                                       name="carbs_goal_g"
+                                       id="target-carbs"
+                                       min="20"
+                                       max="700"
+                                       value="{{ current_user.carbs_goal_g }}"
+                                       class="form-control border-0 bg-white">
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rounded-3 bg-danger-subtle bg-opacity-50 p-3">
+                                <label class="form-label small fw-bold text-danger">Fat (g)</label>
+                                <input type="number"
+                                       name="fat_goal_g"
+                                       id="target-fat"
+                                       min="15"
+                                       max="250"
+                                       value="{{ current_user.fat_goal_g }}"
+                                       class="form-control border-0 bg-white">
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- Dietary Preferences -->
+                    <h6 class="fw-bold mb-1">
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        Dietary Preferences & Allergen Alerts
+                    </h6>
+
+                    <p class="small text-secondary mb-3">
+                        Help NutriVision account for your food preferences and allergen warnings.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Diet Preference</label>
+
+                        <select name="diet_preference" class="form-select rounded-3">
+
+                            <option value="anything" {% if current_user.diet_preference == 'anything' %}selected{% endif %}>No Restriction</option>
+                            <option value="vegetarian" {% if current_user.diet_preference == 'vegetarian' %}selected{% endif %}>Vegetarian</option>
+                            <option value="eggetarian" {% if current_user.diet_preference == 'eggetarian' %}selected{% endif %}>Eggetarian</option>
+                            <option value="vegan" {% if current_user.diet_preference == 'vegan' %}selected{% endif %}>Vegan</option>
+
+                        </select>
+                    </div>
+
+
+                    <div class="rounded-4 border p-3 mb-4">
+
+                        <div class="fw-semibold small mb-3">
+                            <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                            Select allergens to receive warnings
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3">
+
+                            {% for alg in ['dairy', 'nuts', 'gluten', 'egg'] %}
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="allergens"
+                                       value="{{ alg }}"
+                                       id="alg-{{ alg }}"
+                                       {% if alg in current_user.allergens %}checked{% endif %}>
+
+                                <label class="form-check-label small fw-semibold"
+                                       for="alg-{{ alg }}">
+                                    {{ alg | title }}
+                                </label>
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <!-- Analyzer Preferences -->
+                    <h6 class="fw-bold mb-1">
+                        <i class="bi bi-sliders text-success me-2"></i>
+                        AI Analyzer Preferences
+                    </h6>
+
+                    <p class="small text-secondary mb-3">
+                        Configure the default behavior of your food analysis experience.
+                    </p>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Detection Sensitivity</label>
+
+                            <select name="default_conf_threshold" class="form-select rounded-3">
+                                <option value="0.25" {% if current_user.default_conf_threshold == 0.25 %}selected{% endif %}>Standard (0.25)</option>
+                                <option value="0.15" {% if current_user.default_conf_threshold == 0.15 %}selected{% endif %}>High Recall (0.15)</option>
+                                <option value="0.45" {% if current_user.default_conf_threshold == 0.45 %}selected{% endif %}>High Precision (0.45)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Default Portion Scale</label>
+
+                            <select name="default_portion_scale" class="form-select rounded-3">
+                                <option value="0.7" {% if current_user.default_portion_scale == 0.7 %}selected{% endif %}>Small (0.7×)</option>
+                                <option value="1.0" {% if current_user.default_portion_scale == 1.0 %}selected{% endif %}>Standard (1.0×)</option>
+                                <option value="1.4" {% if current_user.default_portion_scale == 1.4 %}selected{% endif %}>Large (1.4×)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Preferred Display</label>
+
+                            <select name="preferred_unit_mode" class="form-select rounded-3">
+                                <option value="grams" {% if current_user.preferred_unit_mode == 'grams' %}selected{% endif %}>Grams (g)</option>
+                                <option value="household" {% if current_user.preferred_unit_mode == 'household' %}selected{% endif %}>Household Units</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Save Button -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-top pt-4">
+
+                        <span class="small text-secondary">
+                            <i class="bi bi-lock-fill text-success me-1"></i>
+                            Your preferences are saved to your account.
+                        </span>
+
+                        <button type="submit"
+                                class="btn btn-success rounded-pill px-4 py-2">
+                            <i class="bi bi-check2-circle me-2"></i>
+                            Save Preferences
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- Preferences Side Panel -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <div class="rounded-4 bg-success-subtle text-success d-flex align-items-center justify-content-center mb-3"
+                     style="height:75px;width:75px;">
+                    <i class="bi bi-heart-pulse fs-1"></i>
+                </div>
+
+                <h5 class="fw-bold">Your Health Profile</h5>
+
+                <p class="small text-secondary mb-3">
+                    Keep your profile updated so your nutrition estimates and goals
+                    remain relevant to your preferences.
+                </p>
+
+                <div class="border-top pt-3">
+                    <div class="small text-secondary mb-2">
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        Dietary preferences
+                    </div>
+
+                    <div class="small text-secondary mb-2">
+                        <i class="bi bi-bullseye text-success me-2"></i>
+                        Calorie and macro targets
+                    </div>
+
+                    <div class="small text-secondary">
+                        <i class="bi bi-cpu text-success me-2"></i>
+                        Analyzer defaults
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="card border-0 shadow-sm rounded-4 p-4"
+                 style="background:linear-gradient(145deg,#103c2b,#1b704b);color:white;">
+
+                <i class="bi bi-lightbulb fs-2 mb-3"></i>
+
+                <h5 class="fw-bold">Small steps matter.</h5>
+
+                <p class="small mb-0 opacity-75">
+                    Consistent tracking can help you understand your eating habits
+                    and make more informed nutrition choices over time.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         ACCOUNT TAB
+    =========================================== -->
+
+    <div class="row g-4 d-none" data-pane="acct">
+
+        <div class="col-lg-8">
+
+            <!-- Account Details -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-3 bg-success-subtle text-success p-3">
+                        <i class="bi bi-person-vcard fs-4"></i>
+                    </div>
+
+                    <div>
+                        <h4 class="fw-bold mb-1">Account Details</h4>
+                        <p class="small text-secondary mb-0">
+                            Manage your username and email address.
+                        </p>
+                    </div>
+                </div>
+
+
+                <form action="{{ url_for('settings') }}" method="POST">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="update_account">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Username</label>
+                        <input type="text"
+                               name="username"
+                               value="{{ current_user.username }}"
+                               class="form-control rounded-3"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Email Address</label>
+                        <input type="email"
+                               name="email"
+                               value="{{ current_user.email }}"
+                               class="form-control rounded-3"
+                               required>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success rounded-pill px-4">
+                        <i class="bi bi-check2 me-2"></i>
+                        Update Account
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- Password -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-3 bg-warning-subtle text-warning-emphasis p-3">
+                        <i class="bi bi-shield-lock fs-4"></i>
+                    </div>
+
+                    <div>
+                        <h4 class="fw-bold mb-1">Change Password</h4>
+                        <p class="small text-secondary mb-0">
+                            Update your account password securely.
+                        </p>
+                    </div>
+                </div>
+
+
+                <form action="{{ url_for('settings') }}" method="POST">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="change_password">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Current Password</label>
+                        <input type="password"
+                               name="current_password"
+                               class="form-control rounded-3"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">New Password</label>
+                        <input type="password"
+                               name="new_password"
+                               minlength="6"
+                               class="form-control rounded-3"
+                               placeholder="At least 6 characters"
+                               required>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-outline-success rounded-pill px-4">
+                        <i class="bi bi-key me-2"></i>
+                        Change Password
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- Privacy -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-3 bg-danger-subtle text-danger p-3">
+                        <i class="bi bi-database-lock fs-4"></i>
+                    </div>
+
+                    <div>
+                        <h4 class="fw-bold mb-1">Your Data & Privacy</h4>
+                        <p class="small text-secondary mb-0">
+                            Manage your saved nutrition records.
+                        </p>
+                    </div>
+                </div>
+
+                <p class="small text-secondary">
+                    You can export your meal history or permanently clear
+                    your saved meal analyses.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a href="{{ url_for('export_my_history_csv') }}"
+                       class="btn btn-outline-success rounded-pill px-3">
+                        <i class="bi bi-filetype-csv me-2"></i>
+                        Export My CSV
+                    </a>
+
+                    <form action="{{ url_for('settings') }}"
+                          method="POST"
+                          onsubmit="return confirm('Delete ALL your saved meal analyses? This cannot be undone.');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="clear_history">
+
+                        <button type="submit"
+                                class="btn btn-outline-danger rounded-pill px-3">
+                            <i class="bi bi-trash3 me-2"></i>
+                            Clear My History
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="alert alert-danger border-0 rounded-3 small mt-4 mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Clearing your history is permanent and cannot be undone.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Account Side Panel -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+
+                <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center mb-3"
+                     style="height:75px;width:75px;">
+                    <i class="bi bi-person-fill fs-1"></i>
+                </div>
+
+                <h5 class="fw-bold mb-1">{{ current_user.username }}</h5>
+
+                <p class="small text-secondary mb-4">
+                    {{ current_user.email }}
+                </p>
+
+                <div class="border-top pt-3">
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="small text-secondary">Account</span>
+                        <span class="badge bg-success-subtle text-success">Active</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="small text-secondary">Security</span>
+                        <span class="small fw-semibold">
+                            <i class="bi bi-shield-check text-success me-1"></i>
+                            Password protected
+                        </span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <span class="small text-secondary">Data controls</span>
+                        <span class="small fw-semibold text-success">Available</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card border-0 rounded-4 p-4 mt-4"
+                 style="background:#edf8f0;">
+
+                <i class="bi bi-shield-check text-success fs-2 mb-2"></i>
+
+                <h6 class="fw-bold text-success">Your account matters</h6>
+
+                <p class="small text-secondary mb-0">
+                    Keep your login credentials private and review your
+                    account information regularly.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts_extra %}
+<script>
+document.querySelectorAll("[data-tab]").forEach((button, _, all) => {
+    button.addEventListener("click", () => {
+
+        all.forEach((tab) => {
+            tab.classList.toggle("btn-success", tab === button);
+            tab.classList.toggle("btn-outline-success", tab !== button);
+        });
+
+        document.querySelectorAll("[data-pane]").forEach((pane) => {
+            pane.classList.toggle(
+                "d-none",
+                pane.dataset.pane !== button.dataset.tab
+            );
+        });
+
+    });
+});
+</script>
+{% endblock %}

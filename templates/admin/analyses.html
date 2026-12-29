@@ -1,0 +1,92 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}All Analyses | NutriVision Admin{% endblock %}
+
+{% block admin_content %}
+<div class="card p-4">
+    <form method="GET" class="row g-2 align-items-center mb-3">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by food name..." class="form-control">
+        </div>
+        <div class="col-md-3">
+            <select name="mode" class="form-select">
+                <option value="">All detection modes</option>
+                <option value="ensemble" {% if mode_filter == 'ensemble' %}selected{% endif %}>Ensemble (All 3 Models)</option>
+                <option value="two_stage" {% if mode_filter == 'two_stage' %}selected{% endif %}>Two-Stage Detection</option>
+                <option value="yolo81" {% if mode_filter == 'yolo81' %}selected{% endif %}>YOLOv8n 81-Class Direct</option>
+                <option value="whole_image" {% if mode_filter == 'whole_image' %}selected{% endif %}>Whole-Image / Legacy</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-success rounded-pill px-3">Filter</button>
+        </div>
+        <div class="col-auto ms-auto">
+            <a href="{{ url_for('admin_export_analyses_csv') }}" class="btn btn-outline-secondary rounded-pill px-3">Download CSV</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Photo</th>
+                    <th>User</th>
+                    <th>Predicted Meal</th>
+                    <th>Mode</th>
+                    <th>Weight</th>
+                    <th>Calories</th>
+                    <th>Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in analyses %}
+                <tr>
+                    <td>{{ a.id }}</td>
+                    <td style="width: 64px;">
+                        <img
+                            src="{{ url_for('uploaded_file', filename=a.annotated_filename or a.image_filename) }}"
+                            alt="Meal"
+                            class="rounded-2 object-fit-cover"
+                            style="width: 48px; height: 48px;"
+                        >
+                    </td>
+                    <td>{{ a.user.username if a.user else 'Guest' }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ a.predicted_food or 'Unknown' }}</div>
+                        {% if a.confidence %}<div class="small text-secondary">{{ a.confidence | round(1) }}%</div>{% endif %}
+                    </td>
+                    <td>
+                        {% if a.detection_mode == 'ensemble' %}
+                            <span class="badge bg-success-subtle text-success">Ensemble ({{ a.items|length }})</span>
+                        {% elif a.detection_mode == 'yolo81' %}
+                            <span class="badge bg-primary-subtle text-primary">YOLOv8n-81 ({{ a.items|length }})</span>
+                        {% elif a.detection_mode == 'two_stage' %}
+                            <span class="badge bg-success-subtle text-success">Two-Stage ({{ a.items|length }})</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">Single</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ (a.estimated_weight_g or 0) | round(0) | int }} g</td>
+                    <td class="fw-bold text-success">{{ (a.calories_kcal or 0) | round(0) | int }} kcal</td>
+                    <td class="small text-secondary">{{ a.created_at.strftime('%Y-%m-%d %H:%M') if a.created_at else '' }}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if a.items %}
+                            <a href="{{ url_for('view_meal', meal_id=a.id) }}" class="btn btn-outline-success btn-sm rounded-pill">View</a>
+                            {% endif %}
+                            <form action="{{ url_for('admin_delete_analysis', meal_id=a.id) }}" method="POST" onsubmit="return confirm('Permanently delete analysis #{{ a.id }}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-secondary py-4">No matching analyses found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

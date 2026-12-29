@@ -1,0 +1,17 @@
+Flask
+Flask-SQLAlchemy
+Werkzeug
+Pillow
+numpy
+pandas
+matplotlib
+opencv-python
+torch
+torchvision
+ultralytics
+requests
+python-dotenv
+scikit-learn
+datasets
+google-genai
+gunicorn

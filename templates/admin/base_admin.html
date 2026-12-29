@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | NutriVision{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <span class="badge bg-dark text-white rounded-pill px-3 py-1 mb-1">Administrator Console</span>
+        <h1 class="h3 fw-bold mb-0">NutriVision Admin Dashboard</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_export_analyses_csv') }}" class="btn btn-outline-success btn-sm rounded-pill px-3">Export Analyses CSV</a>
+        <a href="{{ url_for('home') }}" class="btn btn-success btn-sm rounded-pill px-3">Open Analyzer</a>
+    </div>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-4 bg-white p-2 rounded-4 border shadow-sm">
+    <li class="nav-item">
+        <a class="nav-link rounded-pill {% if active_tab == 'overview' %}active bg-success{% else %}text-dark{% endif %}" href="{{ url_for('admin_dashboard') }}">Overview &amp; Models</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link rounded-pill {% if active_tab == 'analyses' %}active bg-success{% else %}text-dark{% endif %}" href="{{ url_for('admin_analyses') }}">All Analyses</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link rounded-pill {% if active_tab == 'users' %}active bg-success{% else %}text-dark{% endif %}" href="{{ url_for('admin_users') }}">Users</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link rounded-pill {% if active_tab == 'nutrition' %}active bg-success{% else %}text-dark{% endif %}" href="{{ url_for('admin_nutrition') }}">Nutrition Database</a>
+    </li>
+</ul>
+
+{% block admin_content %}{% endblock %}
+{% endblock %}

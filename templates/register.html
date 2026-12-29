@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Create Account | NutriVision{% endblock %}
+
+{% block head_extra %}
+<style>
+.register-page{padding:35px 18px;display:grid;place-items:center;background:#071d16;border-radius:20px}
+.register-layout{width:100%;max-width:1150px;min-height:650px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 90px rgba(0,0,0,.3)}
+.register-hero{padding:45px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(145deg,#062d20,#064e3b 60%,#052e23)}
+.register-brand{font-size:1.65rem;font-weight:800}
+.register-brand span,.register-copy h1 span{color:#a3e635}
+.register-copy h1{color:#fff;font-size:clamp(2.2rem,4vw,3.3rem);line-height:1.12;font-weight:800}
+.register-copy p{color:rgba(255,255,255,.85);line-height:1.8;max-width:370px}
+.register-food{width:230px;height:230px;margin:30px auto;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(190,242,100,.35);background:radial-gradient(circle,rgba(16,185,129,.25),transparent 70%);animation:registerFloat 5s ease-in-out infinite}
+.register-food span{font-size:6.5rem}
+.register-benefits{display:grid;gap:12px;font-size:.92rem}
+.register-benefits i{color:#a3e635;margin-right:9px}
+.register-panel{padding:38px 48px;display:flex;justify-content:center;align-items:center;background:#0b261d}
+.register-card{width:100%;max-width:410px;color:#fff}
+.register-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#84cc16,#059669);font-size:1.5rem;margin-bottom:16px}
+.register-card h2{color:#fff;font-size:1.9rem;font-weight:800}
+.register-subtitle{color:rgba(255,255,255,.8);font-size:.95rem;margin-bottom:22px}
+.register-field{margin-bottom:15px}
+.register-field label{display:block;margin-bottom:7px;font-size:.9rem;font-weight:600}
+.register-input-wrap{position:relative}
+.register-input-wrap>i{position:absolute;top:50%;left:15px;transform:translateY(-50%);color:#cbd5d1;pointer-events:none}
+.register-input{width:100%;height:49px;padding:0 44px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;outline:none}
+.register-input::placeholder{color:rgba(255,255,255,.65)}
+.register-input:focus{border-color:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.2)}
+.register-password-toggle{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#a7f3d0;border:0;background:transparent}
+.register-submit{width:100%;height:52px;margin-top:7px;border:0;border-radius:13px;color:#052e23;font-weight:800;background:linear-gradient(110deg,#a3e635,#10b981);transition:transform .25s}
+.register-submit:hover{transform:translateY(-3px)}
+.register-login{text-align:center;margin-top:22px;font-size:.9rem}
+.register-login a{color:#a3e635;font-weight:700;text-decoration:none}
+.register-security{text-align:center;color:rgba(255,255,255,.75);font-size:.8rem;margin-top:17px}
+@keyframes registerFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media(max-width:850px){.register-hero,.register-panel{padding:24px 18px}.register-food{width:170px;height:170px}.register-food span{font-size:4.5rem}.register-copy h1{font-size:1.8rem}}
+@media(max-width:600px){.register-layout{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.register-food{animation:none}}
+.register-layout{animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+.register-hero{background:radial-gradient(circle at 80% 15%,rgba(190,242,100,.28),transparent 35%),linear-gradient(145deg,#062d20,#0b6b4f 60%,#052e23)}
+.register-food{position:relative;transform-style:preserve-3d;box-shadow:0 0 70px rgba(163,230,53,.25),inset 0 0 40px rgba(163,230,53,.15)}
+.register-submit:hover{box-shadow:0 14px 34px rgba(163,230,53,.4)}
+.meter{height:6px;margin-top:8px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:#a3e635;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.register-layout,.register-food{animation:none}}
+.register-food{width:260px;height:260px}
+.register-food span{animation:registerFloat 4s ease-in-out infinite}
+.orbit{position:absolute;inset:0;animation:spin 14s linear infinite}
+.orbit i{position:absolute;font-style:normal;font-size:2.4rem;animation:spin 14s linear infinite reverse}
+.orbit i:nth-child(1){top:-20px;left:calc(50% - 20px)}
+.orbit i:nth-child(2){bottom:15px;left:-5px}
+.orbit i:nth-child(3){bottom:15px;right:-5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:850px){.register-food{width:170px;height:170px}}
+@media(prefers-reduced-motion:reduce){.orbit,.orbit i,.register-food span{animation:none}}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="register-page">
+  <div class="register-layout">
+    <div class="register-hero">
+      <div class="register-brand">Nutri<span>Vision.</span></div>
+      <div class="register-copy">
+        <h1>Your Health.<br><span>Our Priority.</span></h1>
+        <p>Start building healthier habits with AI-powered food recognition and personalized nutrition insights.</p>
+        <div class="register-food"><span>🥑</span><div class="orbit" aria-hidden="true"><i>🍎</i><i>🥦</i><i>🍋</i></div></div>
+        <div class="register-benefits">
+          <span><i class="bi bi-check-circle-fill"></i> Track your meals</span>
+          <span><i class="bi bi-check-circle-fill"></i> Get nutrition insights</span>
+          <span><i class="bi bi-check-circle-fill"></i> Build healthier habits</span>
+        </div>
+      </div>
+      <div class="small">Eat smart. Live healthy.</div>
+    </div>
+
+    <div class="register-panel">
+      <div class="register-card">
+        <div class="register-icon"><i class="bi bi-person-plus"></i></div>
+        <h2>Create Account</h2>
+        <p class="register-subtitle">Start your NutriVision journey today.</p>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="register-field">
+            <label for="username">Username</label>
+            <div class="register-input-wrap">
+              <i class="bi bi-person"></i>
+              <input class="register-input" type="text" id="username" name="username" placeholder="Choose a username" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="register-field">
+            <label for="email">Email Address</label>
+            <div class="register-input-wrap">
+              <i class="bi bi-envelope"></i>
+              <input class="register-input" type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="register-field">
+            <label for="password">Password</label>
+            <div class="register-input-wrap">
+              <i class="bi bi-lock"></i>
+              <input class="register-input" type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required>
+              <button type="button" class="register-password-toggle" onclick="toggleRegisterPassword()" aria-label="Show password"><i class="bi bi-eye"></i></button>
+            </div>
+          </div>
+          <div class="register-field">
+            <div class="meter"><b id="meter"></b></div>
+            <small id="strength" aria-live="polite">Password strength</small>
+          </div>
+          <div class="register-field">
+            <label for="daily_calorie_goal">Daily Calorie Goal (kcal)</label>
+            <div class="register-input-wrap">
+              <i class="bi bi-fire"></i>
+              <input class="register-input" type="number" id="daily_calorie_goal" name="daily_calorie_goal" value="2000" min="1000" max="6000" step="50">
+            </div>
+          </div>
+          <button type="submit" class="register-submit"><i class="bi bi-person-plus me-2"></i>Create My Account</button>
+        </form>
+        <div class="register-login">Already have an account? <a href="{{ url_for('login') }}">Sign In</a></div>
+        <div class="register-security"><i class="bi bi-shield-check me-1"></i>Your account information is protected.</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+function toggleRegisterPassword() {
+    const input = document.getElementById("password");
+    const button = document.querySelector(".register-password-toggle");
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    button.querySelector("i").className = showing ? "bi bi-eye" : "bi bi-eye-slash";
+    button.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+}
+
+document.getElementById("password").addEventListener("input", (e) => {
+    const v = e.target.value;
+    const score = [v.length >= 6, v.length >= 10, /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length;
+    document.getElementById("meter").style.width = score * 25 + "%";
+    document.getElementById("strength").textContent = "Password strength: " + ["too short", "weak", "fair", "good", "strong"][score];
+});
+</script>
+{% endblock %}
